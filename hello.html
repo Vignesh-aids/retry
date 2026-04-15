@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Diet Chatbot</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #ece5dd;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Chat container */
+.chat-container {
+    width: 350px;
+    height: 500px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Header */
+.header {
+    background: #075e54;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+/* Chat area */
+.chat-box {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+/* Messages */
+.message {
+    padding: 8px 12px;
+    margin: 5px;
+    border-radius: 10px;
+    max-width: 70%;
+}
+
+.bot {
+    background: #e1ffc7;
+}
+
+.user {
+    background: #dcf8c6;
+    margin-left: auto;
+}
+
+/* Input area */
+.input-area {
+    display: flex;
+    border-top: 1px solid #ccc;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    outline: none;
+}
+
+.input-area button {
+    background: #075e54;
+    color: white;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+}
+</style>
+
+</head>
+<body>
+
+<div class="chat-container">
+
+    <div class="header">🥗 Diet Chatbot</div>
+
+    <div class="chat-box" id="chatBox">
+        <div class="message bot">Hello! Ask me about diet plan or protein 💪</div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type a message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<script>
+let step = 0;
+let goal = "";
+let weight = 0;
+
+function addMessage(text, type) {
+    let chatBox = document.getElementById("chatBox");
+    let msg = document.createElement("div");
+    msg.className = "message " + type;
+    msg.innerText = text;
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function calculateCalories(weight, goal) {
+    if (goal === "weight loss") return weight * 25;
+    if (goal === "weight gain") return weight * 35;
+    return weight * 30;
+}
+
+function proteinIntake(weight) {
+    return weight * 1.5;
+}
+
+function sendMessage() {
+    let input = document.getElementById("userInput");
+    let text = input.value.toLowerCase();
+    input.value = "";
+
+    if (!text) return;
+
+    addMessage(text, "user");
+
+    if (text === "exit") {
+        addMessage("Stay healthy! 👋", "bot");
+        return;
+    }
+
+    if (step === 0) {
+        if (text.includes("diet") || text.includes("plan")) {
+            step = 1;
+            addMessage("Enter your goal (weight loss / weight gain / maintain):", "bot");
+        } 
+        else if (text.includes("protein")) {
+            step = 3;
+            addMessage("Enter your weight (kg):", "bot");
+        } 
+        else {
+            addMessage("Ask me about diet plan or protein!", "bot");
+        }
+    }
+
+    else if (step === 1) {
+        goal = text;
+        step = 2;
+        addMessage("Enter your weight (kg):", "bot");
+    }
+
+    else if (step === 2) {
+        weight = parseFloat(text);
+
+        let calories = calculateCalories(weight, goal);
+        let protein = proteinIntake(weight);
+
+        let result = `Calories: ${calories} kcal\nProtein: ${protein} g\n`;
+
+        if (goal === "weight loss") {
+            result += "Eat vegetables, avoid junk food, drink water";
+        } 
+        else if (goal === "weight gain") {
+            result += "Eat high-calorie food, more protein, 5-6 meals";
+        } 
+        else {
+            result += "Eat balanced diet";
+        }
+
+        addMessage(result, "bot");
+        step = 0;
+    }
+
+    else if (step === 3) {
+        weight = parseFloat(text);
+        let protein = proteinIntake(weight);
+        addMessage(`You need approx ${protein} g protein daily 💪`, "bot");
+        step = 0;
+    }
+}
+</script>
+
+</body>
+</html>
